@@ -7,7 +7,6 @@
     uv run brand/draw.py
     uv run brand/draw.py --check
 """
-import io
 import math
 import random
 import re
@@ -212,9 +211,12 @@ def private(color):
 
 
 def social():
-    """The shared-link picture: the banner centred on white at GitHub's 1280 by 640."""
+    """The shared-link picture: the banner on white at GitHub's 1280 by 640.
+
+    At nine tenths its letters survive a site that crops to 1200 by 630.
+    """
     inner = re.sub(r"^<svg[^>]*>|</svg>\s*$", "", banner())
-    body = f'<rect width="1280" height="640" fill="#FFFFFF"/><g transform="translate(0 110)">{inner}</g>'
+    body = f'<rect width="1280" height="640" fill="#FFFFFF"/><g transform="translate(64 131) scale(.9)">{inner}</g>'
     return svg(body, 1280, 640, BANNER_LABEL)
 
 
