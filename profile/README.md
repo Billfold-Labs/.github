@@ -10,6 +10,6 @@
 <img src="/brand/badges/flox.svg" height="20" alt="Flox dev env">
 </p>
 
-We make two apps for your subscriptions, and the home that keeps them together.
+We make apps for your managing your monthly/yearly subscriptions, so you don't have too.
 
 Our logo, banner, colors and typefaces, and how to use them, are in the [brand kit](/brand/README.md).
