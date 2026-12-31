@@ -6,4 +6,4 @@ profiles:
     executor: flox
     checks:
       validate:
-        argv: [sh, -c, "grep -qx 'Required Notice: Copyright (c) 2026 Billfold Labs' LICENSE && test -s README.md && test -s AGENTS.md"]
+        argv: [sh, -c, "grep -qx 'Required Notice: Copyright (c) 2026 Billfold Labs' LICENSE && test -s README.md && test -s AGENTS.md && cmp README.md profile/README.md && uv run brand/draw.py --check"]
