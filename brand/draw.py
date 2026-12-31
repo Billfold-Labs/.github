@@ -25,7 +25,7 @@ HERE = Path(__file__).resolve().parent
 AMBER, SLATE, MIST = "#E0A03F", "#24323F", "#E8EDF0"
 TAGLINE = ["Know what you pay.", "Stop what you don’t use."]
 NAME = "Billfold Labs"
-BANNER_LABEL = "Shoebill, Cancelbill, Billfold Labs, one under the other, with the word bill highlighted in all three."
+BANNER_LABEL = f"Billfold Labs, with the word bill highlighted. {' '.join(TAGLINE)}"
 
 
 @lru_cache(None)
@@ -102,66 +102,48 @@ def swipe(x, y, w, h, seed):
     return f'<path d="{path}Z" fill="{AMBER}"/>'
 
 
-def stacked_words(rows, size, x, y, step, ink, track):
-    """Rows of (before, after) around "bill", which starts in one column. Returns (svg, right edge of the column)."""
+def wordmark(canvas, baseline, size, ink):
+    """The name on one line, centred on the canvas, with "bill" highlighted."""
     face = heavy()
-    air = size * .045
+    track = -size * .019
     bill = width(face, "bill", size, track) + track
-    column = x + max(width(face, a, size, track) + track if a else 0 for a, _ in rows) + air
-    out = ""
-    for i, (before, after) in enumerate(rows):
-        baseline = y + i * step
-        if before is not None:
-            out += swipe(column - size*.045, baseline - size*.79, bill + size*.05, size*.90, 7 + i * 5)
-            if before:
-                start = column - air - (width(face, before, size, track) + track)
-                out += text(face, before, start, baseline, size, ink, track)[0]
-            # "bill" sits on amber, so it stays slate on dark pages too.
-            out += text(face, "bill", column, baseline, size, SLATE, track)[0]
-        if after:
-            out += text(face, after, column + bill + air, baseline, size, ink, track)[0]
-    return out, column + bill
+    air = size * .045
+    # The highlighter overhangs the letters on the left, so centring the letters alone looks off.
+    x = (canvas - bill - air - width(face, "fold labs", size, track)) / 2 + size*.05
+    out = swipe(x - size*.045, baseline - size*.79, bill + size*.05, size*.90, 17)
+    # "bill" sits on amber, so it stays slate on dark pages too.
+    out += text(face, "bill", x, baseline, size, SLATE, track)[0]
+    return out + text(face, "fold labs", x + bill + air, baseline, size, ink, track)[0]
 
 
-def stack_start(canvas, last, size, track):
-    """x that centres the stack whose widest rows are "cancel" + "bill" and "bill" + last."""
-    face = heavy()
-    full = sum(width(face, s, size, track) + track for s in ("cancel", "bill", last)) - track
-    return (canvas - full) / 2 - size * .045
+def centred(string, canvas, baseline, size, ink):
+    face = plain()
+    return text(face, string, (canvas - width(face, string, size)) / 2, baseline, size, ink)[0]
 
 
 def banner(dark=False):
     ink = MIST if dark else SLATE
-    size, track = 160, -3
-    rows = [("shoe", ""), ("cancel", ""), ("", "fold labs")]
-    out, right = stacked_words(rows, size, stack_start(1280, "fold labs", size, track), 134, 131, ink, track)
-    for i, line in enumerate(TAGLINE):
-        out += text(plain(), line, right + 48, 92 + i * 42, 34, ink)[0]
-    # The view starts above zero so the top highlighter is not cut.
-    return svg(out, 1280, 440, BANNER_LABEL, view="0 -10 1280 440")
+    out = wordmark(1280, 208, 240, ink) + centred(" ".join(TAGLINE), 1280, 318, 54, ink)
+    return svg(out, 1280, 350, BANNER_LABEL)
 
 
 def phone(dark=False):
     ink = MIST if dark else SLATE
-    size, track = 104, -2
-    rows = [("shoe", ""), ("cancel", ""), ("", "fold"), (None, "labs")]
-    x = stack_start(640, "labs", size, track)
-    out, _ = stacked_words(rows, size, x, 90, 88, ink, track)
-    left = x + size * .045 + 2
+    out = wordmark(640, 108, 120, ink)
     for i, line in enumerate(TAGLINE):
-        out += text(plain(), line, left, 414 + i * 40, 31, ink)[0]
-    return svg(out, 640, 470, BANNER_LABEL)
+        out += centred(line, 640, 186 + i * 54, 44, ink)
+    return svg(out, 640, 260, BANNER_LABEL)
 
 
-def mark(corner, word="bill"):
-    """The square mark; the single "b" is for sizes under 24 pixels."""
+def mark(corner, word="bill", below=0):
+    """The square mark; the single "b" is for sizes under 24 pixels. `below` adds clear space under it."""
     face = heavy()
     size = 176 if word == "bill" else 300
     track = -size * .02
     start = 128 - width(face, word, size, track) / 2
     out = f'<rect width="256" height="256" rx="{corner}" fill="{AMBER}"/>'
     out += text(face, word, start, 128 + size * .36, size, SLATE, track)[0]
-    return svg(out, 256, 256, NAME)
+    return svg(out, 256, num(256 + below), NAME)
 
 
 def lockup(lines, ink):
@@ -216,7 +198,7 @@ def social():
     At nine tenths its letters survive a site that crops to 1200 by 630.
     """
     inner = re.sub(r"^<svg[^>]*>|</svg>\s*$", "", banner())
-    body = f'<rect width="1280" height="640" fill="#FFFFFF"/><g transform="translate(64 131) scale(.9)">{inner}</g>'
+    body = f'<rect width="1280" height="640" fill="#FFFFFF"/><g transform="translate(64 162.5) scale(.9)">{inner}</g>'
     return svg(body, 1280, 640, BANNER_LABEL)
 
 
@@ -229,6 +211,9 @@ def files():
         "banner.svg": banner(), "banner-dark.svg": banner(dark=True),
         "phone.svg": phone(), "phone-dark.svg": phone(dark=True),
         "mark.svg": mark(58), "icon.svg": mark(58), "small.svg": mark(58, "b"), "avatar.svg": mark(0),
+        # The profile heading centres this picture; the space under the mark, 6 of its 46 pixels, lifts the mark
+        # onto the middle of the heading's letters. GitHub drops styles, so the picture carries the offset.
+        "heading-mark.svg": mark(58, below=38.4),
         "horizontal-on-light.svg": lockup(["fold labs"], SLATE), "horizontal-on-dark.svg": lockup(["fold labs"], MIST),
         "stacked-on-light.svg": lockup(["fold", "labs"], SLATE), "stacked-on-dark.svg": lockup(["fold", "labs"], MIST),
         "private-light.svg": private("#59636E"), "private-dark.svg": private("#9198A1"),
