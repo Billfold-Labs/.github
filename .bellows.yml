@@ -1,0 +1,9 @@
+version: 1
+secrets:
+  mode: none
+profiles:
+  local:
+    executor: flox
+    checks:
+      validate:
+        argv: [sh, -c, "grep -qx 'Required Notice: Copyright (c) 2026 Billfold Labs' LICENSE && test -s README.md && test -s AGENTS.md"]

@@ -1,0 +1,11 @@
+node_modules/
+.DS_Store
+.env
+.env.*
+!.env.example
+__pycache__/
+.venv/
+.flox/cache/
+.flox/run/
+.flox/log/
+.flox/lib/
