@@ -8,6 +8,7 @@ The logo, banner, colors and typeface of Billfold Labs.
 | --- | --- |
 | Organization picture, 1024 by 1024 | [`avatar.png`](avatar.png), [`avatar.svg`](avatar.svg) |
 | Mark | [`mark.svg`](mark.svg) |
+| Mark beside the profile page's heading, with clear space under it | [`heading-mark.svg`](heading-mark.svg) |
 | Small mark, for under 24 pixels | [`small.svg`](small.svg) |
 | Icon with round corners | [`icon.svg`](icon.svg) |
 
@@ -40,7 +41,7 @@ The logo, banner, colors and typeface of Billfold Labs.
 The profile page shows the banner for computers at every width. GitHub cannot follow both the
 screen's width and a theme the reader chose.
 
-<p><img src="social-preview.png" width="640" alt="The shared-link picture: shoebill, cancelbill and billfold labs stacked on the highlighted word bill, on white"></p>
+<p><img src="social-preview.png" width="640" alt="The shared-link picture: billfold labs with bill highlighted, and Know what you pay. Stop what you don’t use. under it, on white"></p>
 
 ## Colors
 
